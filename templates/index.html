@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Carbon Emission Predictor | EcoTrack</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      /* Header */
+      .header {
+        text-align: center;
+        color: white;
+        margin-bottom: 30px;
+      }
+
+      .header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        animation: fadeInDown 0.5s ease;
+      }
+
+      .header p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+      }
+
+      /* Main Card */
+      .main-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+        animation: fadeInUp 0.5s ease;
+      }
+
+      /* Form Sections */
+      .form-section {
+        padding: 30px;
+        border-bottom: 1px solid #e0e0e0;
+      }
+
+      .section-title {
+        font-size: 1.5rem;
+        color: #333;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 3px solid #667eea;
+        display: inline-block;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .form-group label {
+        font-weight: 600;
+        color: #555;
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+      }
+
+      .form-group label i {
+        margin-right: 8px;
+        color: #667eea;
+      }
+
+      select,
+      input {
+        padding: 12px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        font-family: inherit;
+      }
+
+      select:focus,
+      input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      select:hover,
+      input:hover {
+        border-color: #764ba2;
+      }
+
+      /* Result Section */
+      .result-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 30px;
+        text-align: center;
+        color: white;
+      }
+
+      .result-card {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 20px;
+        backdrop-filter: blur(10px);
+      }
+
+      .result-label {
+        font-size: 1.2rem;
+        margin-bottom: 10px;
+        opacity: 0.9;
+      }
+
+      .result-value {
+        font-size: 3rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+
+      .result-unit {
+        font-size: 1rem;
+        opacity: 0.8;
+      }
+
+      .result-message {
+        margin-top: 15px;
+        padding: 10px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        font-size: 1rem;
+      }
+
+      /* Button */
+      .btn-predict {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        border-radius: 50px;
+        cursor: pointer;
+        transition:
+          transform 0.3s ease,
+          box-shadow 0.3s ease;
+        width: 100%;
+        margin-top: 20px;
+      }
+
+      .btn-predict:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn-predict:active {
+        transform: translateY(0);
+      }
+
+      /* Animations */
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Loading Spinner */
+      .loading {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 1000;
+      }
+
+      .spinner {
+        width: 50px;
+        height: 50px;
+        border: 5px solid #f3f3f3;
+        border-top: 5px solid #667eea;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .header h1 {
+          font-size: 1.8rem;
+        }
+        .result-value {
+          font-size: 2rem;
+        }
+      }
+
+      /* Tooltip */
+      .tooltip {
+        position: relative;
+        display: inline-block;
+        cursor: help;
+      }
+
+      .tooltip .tooltip-text {
+        visibility: hidden;
+        width: 200px;
+        background-color: #333;
+        color: #fff;
+        text-align: center;
+        border-radius: 6px;
+        padding: 5px;
+        position: absolute;
+        z-index: 1;
+        bottom: 125%;
+        left: 50%;
+        margin-left: -100px;
+        font-size: 0.8rem;
+      }
+
+      .tooltip:hover .tooltip-text {
+        visibility: visible;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🌍 Carbon Emission Predictor</h1>
+        <p>Calculate your carbon footprint and discover ways to reduce it</p>
+      </div>
+
+      <div class="main-card">
+        <form id="predictionForm" action="/predict/" method="post">
+          {% csrf_token %}
+
+          <!-- Personal Information Section -->
+          <div class="form-section">
+            <h2 class="section-title">👤 Personal Information</h2>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>🏋️ Body Type</label>
+                <select name="Body Type" required>
+                  <option value="">Select Body Type</option>
+                  <option value="normal">Normal</option>
+                  <option value="overweight">Overweight</option>
+                  <option value="obese">Obese</option>
+                  <option value="underweight">Underweight</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>⚧ Sex</label>
+                <select name="Sex" required>
+                  <option value="">Select Sex</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>🥗 Diet</label>
+                <select name="Diet" required>
+                  <option value="">Select Diet Type</option>
+                  <option value="omnivore">Omnivore</option>
+                  <option value="vegetarian">Vegetarian</option>
+                  <option value="pescatarian">Pescatarian</option>
+                  <option value="vegan">Vegan</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lifestyle Section -->
+          <div class="form-section">
+            <h2 class="section-title">🚿 Lifestyle Habits</h2>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>🚿 How Often Shower</label>
+                <select name="How Often Shower" required>
+                  <option value="">Select Frequency</option>
+                  <option value="daily">Daily</option>
+                  <option value="more frequently">More Frequently</option>
+                  <option value="less frequently">Less Frequently</option>
+                  <option value="twice a day">Twice a Day</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>🔥 Heating Energy Source</label>
+                <select name="Heating Energy Source" required>
+                  <option value="">Select Source</option>
+                  <option value="natural gas">Natural Gas</option>
+                  <option value="coal">Coal</option>
+                  <option value="wood">Wood</option>
+                  <option value="electricity">Electricity</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>♻️ Recycling</label>
+                <select name="Recycling" required>
+                  <option value="">Select Recycling Habits</option>
+                  <option value="['Paper']">Paper Only</option>
+                  <option value="['Plastic']">Plastic Only</option>
+                  <option value="['Glass']">Glass Only</option>
+                  <option value="['Metal']">Metal Only</option>
+                  <option value="['Paper', 'Plastic']">Paper & Plastic</option>
+                  <option value="['Paper', 'Glass']">Paper & Glass</option>
+                  <option value="['Plastic', 'Glass']">Plastic & Glass</option>
+                  <option value="['Paper', 'Plastic', 'Glass']">
+                    Paper, Plastic & Glass
+                  </option>
+                  <option value="['Paper', 'Plastic', 'Glass', 'Metal']">
+                    All Materials
+                  </option>
+                  <option value="[]">None</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transportation Section -->
+          <div class="form-section">
+            <h2 class="section-title">🚗 Transportation</h2>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>🚌 Transport Mode</label>
+                <select name="Transport" required>
+                  <option value="">Select Transport</option>
+                  <option value="public">Public Transport</option>
+                  <option value="private">Private Vehicle</option>
+                  <option value="walk/bicycle">Walk/Bicycle</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>🚘 Vehicle Type</label>
+                <select name="Vehicle Type">
+                  <option value="">No Vehicle / Not Applicable</option>
+                  <option value="petrol">Petrol</option>
+                  <option value="diesel">Diesel</option>
+                  <option value="hybrid">Hybrid</option>
+                  <option value="electric">Electric</option>
+                  <option value="lpg">LPG</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>📅 Vehicle Monthly Distance (km)</label>
+                <input
+                  type="number"
+                  name="Vehicle Monthly Distance Km"
+                  value="0"
+                  step="1"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>✈️ Frequency of Air Travel</label>
+                <select name="Frequency of Traveling by Air" required>
+                  <option value="">Select Frequency</option>
+                  <option value="never">Never</option>
+                  <option value="rarely">Rarely (1-2 times/year)</option>
+                  <option value="frequently">
+                    Frequently (3-5 times/year)
+                  </option>
+                  <option value="very frequently">
+                    Very Frequently (6+ times/year)
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Household & Consumption Section -->
+          <div class="form-section">
+            <h2 class="section-title">🏠 Household & Consumption</h2>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>🛒 Monthly Grocery Bill ($)</label>
+                <input
+                  type="number"
+                  name="Monthly Grocery Bill"
+                  required
+                  step="1"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>🗑️ Waste Bag Size</label>
+                <select name="Waste Bag Size" required>
+                  <option value="">Select Size</option>
+                  <option value="small">Small</option>
+                  <option value="medium">Medium</option>
+                  <option value="large">Large</option>
+                  <option value="extra large">Extra Large</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>📦 Waste Bags Per Week</label>
+                <input
+                  type="number"
+                  name="Waste Bag Weekly Count"
+                  required
+                  step="1"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>💡 Energy Efficiency</label>
+                <select name="Energy efficiency" required>
+                  <option value="">Select</option>
+                  <option value="Yes">Yes - Energy efficient appliances</option>
+                  <option value="No">No - Standard appliances</option>
+                  <option value="Sometimes">Sometimes</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>👕 New Clothes Per Month</label>
+                <input
+                  type="number"
+                  name="How Many New Clothes Monthly"
+                  required
+                  step="1"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>🍳 Cooking Method</label>
+                <select name="Cooking_With" required>
+                  <option value="">Select Cooking Appliances</option>
+                  <option value="['Stove']">Stove Only</option>
+                  <option value="['Oven']">Oven Only</option>
+                  <option value="['Microwave']">Microwave Only</option>
+                  <option value="['Stove', 'Oven']">Stove & Oven</option>
+                  <option value="['Stove', 'Microwave']">
+                    Stove & Microwave
+                  </option>
+                  <option value="['Stove', 'Oven', 'Microwave']">
+                    Stove, Oven & Microwave
+                  </option>
+                  <option
+                    value="['Stove', 'Oven', 'Microwave', 'Grill', 'Airfryer']"
+                  >
+                    All Appliances
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Digital Lifestyle Section -->
+          <div class="form-section">
+            <h2 class="section-title">💻 Digital Lifestyle</h2>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>📺 TV/PC Daily Usage (hours)</label>
+                <input
+                  type="number"
+                  name="How Long TV PC Daily Hour"
+                  required
+                  step="1"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>🌐 Internet Daily Usage (hours)</label>
+                <input
+                  type="number"
+                  name="How Long Internet Daily Hour"
+                  required
+                  step="1"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>🎉 Social Activity</label>
+                <select name="Social Activity" required>
+                  <option value="">Select Frequency</option>
+                  <option value="never">Never</option>
+                  <option value="sometimes">Sometimes</option>
+                  <option value="often">Often</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <button type="submit" class="btn-predict">
+              🌱 Predict Carbon Footprint 🌱
+            </button>
+          </div>
+        </form>
+
+        <!-- Result Section -->
+        {% if result %}
+        <div class="result-section">
+          <div class="result-card">
+            <div class="result-label">Your Predicted Carbon Emission</div>
+            <div class="result-value">
+              {{ result }} <span class="result-unit">kg CO₂/year</span>
+            </div>
+            <div class="result-message">
+              {% if result < 1500 %} 🌟 Excellent! You have a very low carbon
+              footprint! Keep up the great work! 🌟 {% elif result < 2500 %} 👍
+              Good! Your carbon footprint is moderate. Small changes can make a
+              big difference! 👍 {% elif result < 4000 %} ⚠️ Your carbon
+              footprint is above average. Consider eco-friendly alternatives! ⚠️
+              {% else %} 🌲 High carbon footprint detected. Try reducing energy
+              usage and consider sustainable options! 🌲 {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+    </div>
+
+    <script>
+      // Show loading spinner on form submit
+      document
+        .getElementById("predictionForm")
+        .addEventListener("submit", function () {
+          document.getElementById("loading").style.display = "block";
+        });
+
+      // Set default values for numeric fields
+      document.addEventListener("DOMContentLoaded", function () {
+        // Set default values for numeric inputs
+        const numericDefaults = {
+          "Monthly Grocery Bill": 150,
+          "Vehicle Monthly Distance Km": 0,
+          "Waste Bag Weekly Count": 2,
+          "How Long TV PC Daily Hour": 4,
+          "How Many New Clothes Monthly": 2,
+          "How Long Internet Daily Hour": 8,
+        };
+
+        for (const [name, value] of Object.entries(numericDefaults)) {
+          const input = document.querySelector(`[name="${name}"]`);
+          if (input && !input.value) {
+            input.value = value;
+          }
+        }
+      });
+    </script>
+  </body>
+</html>
